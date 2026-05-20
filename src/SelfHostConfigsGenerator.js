@@ -130,20 +130,27 @@ export class SelfHostConfigsGenerator {
       );
 
       let finalBasename = row.name.replace(".zpk", "");
-      let newFileName = row.name;
 
       if (isApp && row.platforms && row.platforms[0]) {
         const platform = row.platforms[0];
-        const shapePrefix = platform.screenType[0];
-        const cpu = platform.cpuPlatform.toUpperCase();
-        const res = platform.screenResolution;
-        finalBasename = `${shapePrefix}-${cpu}-${res}`;
-        newFileName = `${finalBasename}.zpk`;
+
+        if(Object.hasOwn(platform, 'deviceSource')) {
+          // Per-source definition (use smallest)
+          const platforms = row.platforms.map(it => it.deviceSource)
+          platforms.sort();
+          finalBasename = `platform-${platforms[0]}`;
+        } else {
+          // Modern shape-driven definition
+          const shapePrefix = platform.screenType[0];
+          const cpu = platform.cpuPlatform.toUpperCase();
+          const res = platform.screenResolution;
+          finalBasename = `${shapePrefix}-${cpu}-${res}`;
+        }
       }
 
-      nameMapping[row.name] = newFileName;
+      nameMapping[row.name] = `${finalBasename}.zpk`;
 
-      const downloadUrl = `${baseUrl}${basePath}/${newFileName}`;
+      const downloadUrl = `${baseUrl}${basePath}/${finalBasename}.zpk`;
       const qrUrl = qrUrlTemplate.replace("%basename%", finalBasename);
 
       // Обработка Watchface (упрощено)
